@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Brighter Future Starts With Solar Energy | Admin Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Noto+Sans+Kannada:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--green:#092f20;--green2:#145638;--gold:#f5bd3e;--cream:#fbf8ed;--ink:#163526;--muted:#63756a;--line:#e5e8dc}*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:15px "DM Sans",sans-serif}.top{background:var(--green);color:white;padding:20px 5%;display:flex;justify-content:space-between;align-items:center;gap:15px}.top h1{font:700 25px "Playfair Display";margin:0}.top a{color:var(--gold)}main{max-width:1150px;margin:35px auto;padding:0 20px}.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 12px 30px #092f2010;margin-bottom:20px}.login{max-width:420px;margin:80px auto}.field label{display:block;font-weight:700;margin:12px 0 6px}.field input,.field textarea{width:100%;padding:12px;border:1px solid #d7dfd5;border-radius:9px;font:inherit}.field textarea{min-height:85px}button,.btn{border:0;border-radius:999px;padding:11px 18px;background:var(--gold);color:var(--green);font-weight:800;cursor:pointer;text-decoration:none;display:inline-block}.danger{background:#f4e4df;color:#8a2c1b}.hidden{display:none!important}.muted{color:var(--muted)}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:900px}th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f2f5e9;color:var(--green)}td textarea{min-width:180px}.actions{display:flex;gap:8px;flex-wrap:wrap}.status{font-size:12px;color:var(--muted)}@media(max-width:650px){.top{align-items:flex-start;flex-direction:column}main{padding:0 12px}}
+</style></head><body>
+<header class="top"><h1>☀ A Brighter Future Starts With Solar Energy — Admin Portal</h1><a href="index.html">← Back to Website</a></header>
+<main>
+<section id="login" class="panel login"><h2>Admin Login</h2><p class="muted">Sign in to view community survey responses.</p><div class="field"><label>Admin password</label><input id="password" type="password" placeholder="Enter admin password"></div><button id="loginBtn">Login</button><p id="loginMsg" class="muted"></p><p class="status">Demo password: <b>SolarAdmin@2026</b></p></section>
+<section id="dashboard" class="hidden">
+<div class="panel"><div class="actions" style="justify-content:space-between;align-items:center"><div><h2>Community Survey Responses</h2><p class="muted">Review submissions and reply to users directly through WhatsApp.</p></div><button id="logout" class="danger">Logout</button></div><p id="count" class="muted"></p></div>
+<div class="panel tablewrap"><table><thead><tr><th>Date</th><th>User details</th><th>Interest</th><th>Message</th><th>Admin WhatsApp reply</th></tr></thead><tbody id="rows"></tbody></table><p id="empty" class="muted hidden">No survey responses received yet. Submit a test response from the main website.</p></div>
+</section></main>
+<script>
+const KEY='suryasathi_survey_v1',PASS='SolarAdmin@2026';
+const $=id=>document.getElementById(id);
+function read(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}
+function render(){const data=read();$('count').textContent=data.length+' response(s)';$('empty').classList.toggle('hidden',data.length>0);$('rows').innerHTML=data.map(x=>`<tr><td>${esc(x.date)}</td><td><b>${esc(x.name)}</b><br>${esc(x.phone)}<br>${esc(x.area)}<br>Bill: ₹${esc(x.bill)}</td><td>${esc(x.interest)}<br><span class="status">${esc(x.contact)}</span></td><td>${esc(x.message||'—')}</td><td><textarea id="reply-${x.id}" placeholder="Type a reply to ${esc(x.name)}...">${esc(x.reply||'')}</textarea><div class="actions" style="margin-top:8px"><button onclick="saveReply('${x.id}')">Save</button><button onclick="sendWhatsApp('${x.id}')">Reply on WhatsApp</button></div><div class="status">${x.reply?'Saved reply':'No saved reply'}</div></td></tr>`).join('')}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function saveReply(id){const data=read(),x=data.find(a=>a.id===id);if(!x)return;x.reply=$('reply-'+id).value.trim();localStorage.setItem(KEY,JSON.stringify(data));render()}
+function sendWhatsApp(id){const data=read(),x=data.find(a=>a.id===id);if(!x)return;const msg=$('reply-'+id).value.trim();if(!msg){alert('Please type a reply first.');return}const phone=x.phone.replace(/\D/g,'');if(phone.length<10){alert('Please check the user mobile number. Include country code, for example 91XXXXXXXXXX.');return}x.reply=msg;localStorage.setItem(KEY,JSON.stringify(data));const url='https://wa.me/'+phone+'?text='+encodeURIComponent(msg);window.open(url,'_blank','noopener')}
+$('loginBtn').addEventListener('click',()=>{if($('password').value===PASS){$('login').classList.add('hidden');$('dashboard').classList.remove('hidden');render()}else $('loginMsg').textContent='Incorrect password.'});
+$('password').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginBtn').click()});
+$('logout').addEventListener('click',()=>{$('dashboard').classList.add('hidden');$('login').classList.remove('hidden');$('password').value=''});
+window.saveReply=saveReply;window.sendWhatsApp=sendWhatsApp;
+</script></body></html>

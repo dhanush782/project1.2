@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Brighter Future Starts With Solar Energy | User Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Noto+Sans+Kannada:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#092f20;--g2:#145638;--gold:#f5bd3e;--cream:#fbf8ed;--ink:#163526;--muted:#63756a;--line:#e5e8dc}*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:15px "DM Sans",sans-serif}.top{background:var(--g);color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px}.top b{font:700 25px "Playfair Display"}.top a{color:var(--gold)}main{max-width:900px;margin:35px auto;padding:0 18px}.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:0 12px 30px #092f2010;margin-bottom:20px}.auth{max-width:460px;margin:55px auto}.field label{display:block;font-weight:700;margin:12px 0 6px}.field input,.field select,.field textarea{width:100%;padding:12px;border:1px solid #d7dfd5;border-radius:9px;font:inherit}.field textarea{min-height:90px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.full{grid-column:1/-1}button,.btn{border:0;border-radius:999px;padding:12px 19px;background:var(--gold);color:var(--g);font-weight:800;cursor:pointer;text-decoration:none;display:inline-block}.secondary{background:var(--g);color:white}.muted{color:var(--muted)}.hidden{display:none!important}.reply{background:#f2f6eb;border-left:4px solid var(--gold);padding:14px;border-radius:8px;margin-top:10px;white-space:pre-wrap}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}@media(max-width:620px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.top{align-items:flex-start;flex-direction:column}}
+</style></head><body>
+<header class="top"><b>☀ A Brighter Future Starts With Solar Energy — User Portal</b><a href="index.html">← Back to Home</a></header>
+<main>
+<section id="auth" class="panel auth"><h2 id="authTitle">User Login</h2><p class="muted">Create an account or sign in to submit and track your solar community survey.</p>
+<div class="field"><label>Full name</label><input id="name" placeholder="Your name"></div>
+<div class="field"><label>Mobile / WhatsApp number</label><input id="phone" placeholder="91XXXXXXXXXX"></div>
+<div class="field"><label>Email</label><input id="email" type="email" placeholder="you@example.com"></div>
+<div class="field"><label>Password</label><input id="pass" type="password" placeholder="At least 6 characters"></div>
+<div class="row" style="margin-top:18px"><button id="submitAuth">Create Account</button><button id="switch" class="secondary">Already registered? Login</button></div><p id="authMsg" class="muted"></p>
+</section>
+<section id="dashboard" class="hidden">
+<div class="panel"><div class="row"><div><h2 id="welcome">Welcome</h2><p class="muted">Submit your interest and view replies from the solar portal admin team.</p></div><button id="logout" class="secondary">Logout</button></div></div>
+<div class="panel"><h2>Solar Community Survey</h2><form id="survey" class="grid">
+<div class="field"><label>Village / Area</label><input name="area" required maxlength="100"></div>
+<div class="field"><label>Monthly electricity bill (₹)</label><input name="bill" type="number" min="0" required></div>
+<div class="field"><label>Interest in solar</label><select name="interest"><option>Interested</option><option>Need more information</option><option>Planning to install</option><option>Not interested now</option></select></div>
+<div class="field"><label>Preferred contact</label><select name="contact"><option>WhatsApp</option><option>Phone call</option></select></div>
+<div class="field full"><label>Message (optional)</label><textarea name="message" maxlength="500"></textarea></div>
+<div class="field full"><button type="submit">Submit / Update My Response</button><p class="muted" id="surveyMsg"></p></div>
+</form></div>
+<div class="panel"><h2>My Survey Status & Admin Reply</h2><div id="myResponse" class="muted">You have not submitted a response yet.</div></div>
+</section>
+</main>
+<script>
+const USERS='suryasathi_users_v1',KEY='suryasathi_survey_v1',SESSION='suryasathi_user_session_v1';
+let mode='register';
+const $=id=>document.getElementById(id);
+function users(){return JSON.parse(localStorage.getItem(USERS)||'[]')}
+function records(){return JSON.parse(localStorage.getItem(KEY)||'[]')}
+function setMode(m){mode=m;$('authTitle').textContent=m==='register'?'Create User Account':'User Login';$('name').parentElement.classList.toggle('hidden',m==='login');$('phone').parentElement.classList.toggle('hidden',m==='login');$('submitAuth').textContent=m==='register'?'Create Account':'Login';$('switch').textContent=m==='register'?'Already registered? Login':'New user? Create account';$('authMsg').textContent=''}
+$('switch').onclick=()=>setMode(mode==='register'?'login':'register');
+$('submitAuth').onclick=()=>{const email=$('email').value.trim().toLowerCase(),pass=$('pass').value,name=$('name').value.trim(),phone=$('phone').value.trim();if(!email||pass.length<6){$('authMsg').textContent='Enter a valid email and password (minimum 6 characters).';return}let u=users();if(mode==='register'){if(!name||!phone){$('authMsg').textContent='Enter your name and WhatsApp number.';return}if(u.some(x=>x.email===email)){$('authMsg').textContent='This email is already registered.';return}u.push({email,pass,name,phone});localStorage.setItem(USERS,JSON.stringify(u))}else{const found=u.find(x=>x.email===email&&x.pass===pass);if(!found){$('authMsg').textContent='Incorrect email or password.';return}}localStorage.setItem(SESSION,email);showDashboard()};
+function current(){return users().find(x=>x.email===localStorage.getItem(SESSION))}
+function showDashboard(){const u=current();if(!u)return;$('auth').classList.add('hidden');$('dashboard').classList.remove('hidden');$('welcome').textContent='Welcome, '+u.name;render()}
+function render(){const u=current();if(!u)return;const r=records().find(x=>x.email===u.email);$('myResponse').innerHTML=r?`<b>Submitted:</b> ${esc(r.date)}<br><b>Area:</b> ${esc(r.area)}<br><b>Monthly bill:</b> ₹${esc(r.bill)}<br><b>Interest:</b> ${esc(r.interest)}<br><b>Contact:</b> ${esc(r.contact)}<div class="reply"><b>Admin reply</b><br>${r.reply?esc(r.reply):'No reply received yet.'}</div>`:'You have not submitted a response yet.'}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('survey').onsubmit=e=>{e.preventDefault();const u=current(),f=new FormData(e.target),arr=records();let r=arr.find(x=>x.email===u.email);const item={id:r?.id||Date.now().toString(36),date:new Date().toLocaleString(),name:u.name,phone:u.phone,email:u.email,area:f.get('area').trim(),bill:f.get('bill'),interest:f.get('interest'),contact:f.get('contact'),message:f.get('message').trim(),reply:r?.reply||''};if(r)Object.assign(r,item);else arr.push(item);localStorage.setItem(KEY,JSON.stringify(arr));$('surveyMsg').textContent='Your response has been saved.';render()};
+$('logout').onclick=()=>{localStorage.removeItem(SESSION);$('dashboard').classList.add('hidden');$('auth').classList.remove('hidden');setMode('login')};
+if(localStorage.getItem(SESSION))showDashboard();else setMode('register');
+</script></body></html>
